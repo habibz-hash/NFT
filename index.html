@@ -3,43 +3,326 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>پایگاه حقیقت علمی | شبکه ویدیویی نسل جدید</title>
+    <title>پایگاه حقیقت علمی - Archive Pro Web3</title>
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body { font-family: 'Tahoma', sans-serif; background-color: #0f172a; color: white; }
-    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Vazirmatn', 'sans-serif'] },
+                    colors: { brand: { 500: '#6366f1', 600: '#4f46e5', 950: '#030712' } }
+                }
+            }
+        }
+    </script>
+    <!-- Vazirmatn Font & FontAwesome -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Ethers.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body class="min-h-screen flex flex-col">
-
-    <!-- Header -->
-    <header class="p-6 flex justify-between items-center border-b border-slate-700">
-        <h1 class="text-2xl font-bold text-blue-400">پایگاه حقیقت علمی</h1>
-        <button id="connectWallet" class="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-full transition">
-            اتصال کیف پول
-        </button>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col select-none" oncontextmenu="return false;">
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between shadow-lg">
+        <div class="flex items-center space-x-3 space-x-reverse">
+            <div class="bg-indigo-600 p-2.5 rounded-2xl text-white shadow-lg shadow-indigo-600/30">
+                <i class="fas fa-atom text-base"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-xs bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">پایگاه حقیقت علمی</h1>
+                <span class="text-[10px] text-slate-400">Archive Pro DApp v3.0</span>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2 space-x-reverse">
+            <button onclick="openWalletModal()" id="btn-wallet" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-semibold transition-all shadow-md shadow-indigo-600/20 flex items-center">
+                <i class="fas fa-wallet ml-1.5"></i> اتصال کیف پول
+            </button>
+        </div>
     </header>
-
-    <!-- Hero Section -->
-    <main class="flex-grow flex flex-col items-center justify-center text-center p-10">
-        <h2 class="text-5xl font-extrabold mb-6">آینده آموزش، غیرمتمرکز است.</h2>
-        <p class="text-slate-400 mb-10 max-w-2xl">در اینجا محتوای علمی شما به NFT تبدیل شده و حق امتیاز آن برای همیشه متعلق به شماست.</p>
+        <!-- Main Application Container -->
+    <main class="flex-1 max-w-lg mx-auto w-full p-4 space-y-6 pb-28">
         
-        <div class="flex gap-4">
-            <button class="bg-white text-blue-900 px-8 py-3 rounded-lg font-bold">شروع تماشا</button>
-            <button class="border border-slate-500 px-8 py-3 rounded-lg hover:bg-slate-800">آپلود ویدیو</button>
+        <!-- Search & Discover Bar -->
+        <div class="relative">
+            <input type="text" id="search-input" placeholder="جستجوی مقالات، ویدئوها و دستاوردهای علمی..." class="w-full bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3.5 pr-10 text-xs text-white focus:outline-none focus:border-indigo-500 shadow-inner">
+            <i class="fas fa-search absolute top-4 right-3.5 text-slate-500 text-sm"></i>
+        </div>
+
+        <!-- Decentralized Creator & Upload Hub -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+            <h2 class="font-bold text-xs text-slate-300 mb-3 flex items-center">
+                <i class="fas fa-cloud-upload-alt ml-2 text-indigo-400 text-sm"></i> انتشار محتوا روی IPFS و قرارداد هوشمند
+            </h2>
+            <form id="upload-form" class="space-y-3">
+                <input type="text" id="upload-title" placeholder="عنوان اثر علمی..." required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl p-2">
+                    <input type="file" id="upload-file" accept="video/*,image/*" required class="text-[10px] text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer">
+                    <label class="flex items-center space-x-1.5 space-x-reverse text-[11px] text-slate-300 cursor-pointer px-2">
+                        <input type="checkbox" id="upload-gated" class="rounded bg-slate-900 border-slate-800 text-indigo-600 focus:ring-0">
+                        <span>قفل NFT</span>
+                    </label>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white py-2.5 rounded-xl text-xs font-semibold transition-all shadow-lg shadow-indigo-600/20">
+                    آپلود واقعی به IPFS و ثبت در بلاکچین
+                </button>
+            </form>
+        </div>
+                <!-- Video Feed Container (Reels Style) -->
+        <div id="video-feed-container" class="space-y-6">
+            <!-- Dynamic Video Cards will be injected via JS -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="p-3 flex items-center justify-between border-b border-slate-800/60">
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center font-bold text-[10px]">SC</div>
+                        <span class="text-xs font-medium text-slate-200">0x81F...4E21</span>
+                    </div>
+                    <span class="text-[10px] bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded-full border border-indigo-500/20">علمی - گیت‌د</span>
+                </div>
+                <div class="relative bg-black aspect-[9/16] flex items-center justify-center">
+                    <video controls controlsList="nodownload" class="w-full h-full object-cover">
+                        <source src="https://assets.mixkit.co/videos/preview/mixkit-digital-animation-of-screens-with-code-31910-large.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="p-3.5 space-y-2">
+                    <h3 class="font-bold text-xs text-white">تحلیل مکانیک کوانتومی ذرات بنیادی</h3>
+                    <p class="text-[11px] text-slate-400">بررسی آخرین داده‌های شتاب‌دهنده ذرات سرن...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NFT Market Hub Preview -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+            <h2 class="font-bold text-xs text-slate-300 mb-3 flex items-center">
+                <i class="fas fa-store ml-2 text-indigo-400 text-sm"></i> بازار دارایی‌های دیجیتال (NFT)
+            </h2>
+            <div id="nft-grid" class="grid grid-cols-2 gap-3">
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center space-y-2">
+                    <div class="aspect-square bg-slate-900 rounded-lg flex items-center justify-center text-indigo-400"><i class="fas fa-cube text-xl"></i></div>
+                    <h4 class="text-[11px] font-bold text-white">مقاله صوتی ژنوم</h4>
+                    <span class="text-[10px] text-indigo-400 block font-semibold">0.05 ETH</span>
+                </div>
+            </div>
         </div>
     </main>
+        <!-- Wallet Selection Modal -->
+    <div id="wallet-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xs w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm text-white">انتخاب کیف پول Web3</h3>
+                <button onclick="closeWalletModal()" class="text-slate-400 hover:text-white text-xs"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="space-y-2.5">
+                <button onclick="connectMetaMask()" class="w-full bg-slate-950 hover:bg-slate-800 border border-slate-800 p-3 rounded-xl flex items-center space-x-3 space-x-reverse text-xs font-medium text-white transition-all">
+                    <i class="fas fa-fox text-orange-500 text-base ml-2"></i> متامسک (MetaMask)
+                </button>
+                <button onclick="connectTrustWallet()" class="w-full bg-slate-950 hover:bg-slate-800 border border-slate-800 p-3 rounded-xl flex items-center space-x-3 space-x-reverse text-xs font-medium text-white transition-all">
+                    <i class="fas fa-shield-alt text-blue-500 text-base ml-2"></i> تراست والت (Trust Wallet)
+                </button>
+            </div>
+        </div>
+    </div>
 
-    <!-- Footer -->
-    <footer class="p-6 text-center text-slate-500 text-sm">
-        تمامی حقوق برای پایگاه حقیقت علمی محفوظ است.
-    </footer>
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-slate-900 border border-slate-800 text-slate-200 px-4 py-2 rounded-xl text-xs shadow-2xl transition-all duration-300 opacity-0 pointer-events-none z-50">
+        سیستم آماده است
+    </div>
 
-    <script>
-        // در آینده اینجا کدهای اتصال به متامسک (Web3) را اضافه می‌کنیم
-        document.getElementById('connectWallet').addEventListener('click', () => {
-            alert("به زودی: اتصال به کیف پول MetaMask پیاده‌سازی می‌شود.");
-        });
-    </script>
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-slate-900/90 backdrop-blur-md border-t border-slate-800 px-4 py-3 flex justify-around items-center z-40 max-w-lg mx-auto">
+        <a href="#" class="text-indigo-500 flex flex-col items-center text-[11px] font-medium"><i class="fas fa-home text-base mb-0.5"></i>فید</a>
+        <a href="#" class="text-slate-400 hover:text-white flex flex-col items-center text-[11px]"><i class="fas fa-compass text-base mb-0.5"></i>اکسپلور</a>
+        <a href="#" class="text-slate-400 hover:text-white flex flex-col items-center text-[11px]"><i class="fas fa-store text-base mb-0.5"></i>بازار</a>
+        <a href="#" class="text-slate-400 hover:text-white flex flex-col items-center text-[11px]"><i class="fas fa-user text-base mb-0.5"></i>پروفایل</a>
+    </nav>
+
+    <!-- Scripts -->
+    <script src="config.js"></script>
+    <script src="web3-core.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
+body {
+    font-family: 'Vazirmatn', sans-serif;
+    background-color: #030712;
+    color: #f3f4f6;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+const CONFIG = {
+    // کلید واقعی Pinata برای آپلود مستقیم به IPFS
+    PINATA_JWT: "YOUR_PINATA_JWT_HERE",
+    IPFS_GATEWAY: "https://gateway.pinata.cloud/ipfs/",
+    
+    // آدرس قرارداد هوشمند ثبت محتوا و NFT روی شبکه
+    CONTRACT_ADDRESS: "0x0000000000000000000000000000000000000000",
+    
+    // مشخصات شبکه (Ethereum Mainnet / Polygon / Testnet)
+    NETWORK_CHAIN_ID: "0x1"
+};
+class Web3CoreEngine {
+    constructor() {
+        this.provider = null;
+        this.signer = null;
+        this.account = null;
+    }
+
+    async connectMetaMask() {
+        if (window.ethereum) {
+            this.provider = new ethers.providers.Web3Provider(window.ethereum);
+            const accounts = await this.provider.send("eth_requestAccounts", []);
+            this.account = accounts[0];
+            this.signer = this.provider.getSigner();
+            return this.account;
+        }
+        throw new Error("متامسک نصب نشده است.");
+    }
+
+    async connectTrustWallet() {
+        const twProvider = window.trustwallet || window.ethereum;
+        if (twProvider) {
+            this.provider = new ethers.providers.Web3Provider(twProvider);
+            const accounts = await this.provider.send("eth_requestAccounts", []);
+            this.account = accounts[0];
+            this.signer = this.provider.getSigner();
+            return this.account;
+        }
+        throw new Error("تراست والت یافت نشد.");
+    }
+
+    async uploadToIPFS(file) {
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const response = await fetch("https://api.pinata.cloud/pinning/pinFileToIPFS", {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${CONFIG.PINATA_JWT}` },
+            body: formData
+        });
+        const data = await response.json();
+        if (data.IpfsHash) {
+            return `${CONFIG.IPFS_GATEWAY}${data.IpfsHash}`;
+        }
+        throw new Error("خطا در آپلود IPFS");
+    }
+}
+
+const web3Core = new Web3CoreEngine();
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.innerText = message;
+    toast.style.opacity = '1';
+    setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+}
+
+function openWalletModal() {
+    document.getElementById('wallet-modal').classList.remove('hidden');
+}
+
+function closeWalletModal() {
+    document.getElementById('wallet-modal').classList.add('hidden');
+}
+
+async function connectMetaMask() {
+    closeWalletModal();
+    try {
+        showToast("در حال اتصال به متامسک...");
+        const account = await web3Core.connectMetaMask();
+        updateWalletUI(account);
+        showToast("اتصال موفق به متامسک!");
+    } catch (err) {
+        showToast(err.message);
+    }
+}
+
+async function connectTrustWallet() {
+    closeWalletModal();
+    try {
+        showToast("در حال اتصال به تراست والت...");
+        const account = await web3Core.connectTrustWallet();
+        updateWalletUI(account);
+        showToast("اتصال موفق به تراست والت!");
+    } catch (err) {
+        showToast(err.message);
+    }
+}
+
+function updateWalletUI(account) {
+    const btn = document.getElementById('btn-wallet');
+    btn.innerHTML = `<i class="fas fa-check-circle ml-1.5"></i> ${account.substring(0, 6)}...`;
+    btn.className = "bg-green-600 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center shadow-md shadow-green-600/20";
+}
+document.addEventListener('DOMContentLoaded', () => {
+    const uploadForm = document.getElementById('upload-form');
+    if (uploadForm) {
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!web3Core.account) {
+                showToast("ابتدا کیف پول خود را متصل کنید.");
+                openWalletModal();
+                return;
+            }
+            const fileInput = document.getElementById('upload-file');
+            const titleInput = document.getElementById('upload-title');
+            
+            if (fileInput.files[0]) {
+                try {
+                    showToast("در حال ارسال به بستر IPFS...");
+                    const ipfsUrl = await web3Core.uploadToIPFS(fileInput.files[0]);
+                    if (ipfsUrl) {
+                        showToast("محتوا با موفقیت روی IPFS ثبت شد!");
+                        appendVideoToFeed(titleInput.value, ipfsUrl);
+                        uploadForm.reset();
+                    }
+                } catch (err) {
+                    showToast("خطا در فرآیند آپلود.");
+                }
+            }
+        });
+    }
+
+    // Security: Block Inspect Element & Right Click
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('keydown', e => {
+        if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) || (e.ctrlKey && e.key === 'U')) {
+            e.preventDefault();
+            showToast("دسترسی به ابزارهای توسعه‌دهنده محدود شده است.");
+            return false;
+        }
+    });
+});
+
+function appendVideoToFeed(title, url) {
+    const container = document.getElementById('video-feed-container');
+    const card = document.createElement('div');
+    card.className = "bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl";
+    card.innerHTML = `
+        <div class="p-3 flex items-center justify-between border-b border-slate-800/60">
+            <div class="flex items-center space-x-2 space-x-reverse">
+                <div class="w-7 h-7 rounded-full bg-indigo-500 flex items-center justify-center font-bold text-[10px]">SC</div>
+                <span class="text-xs font-medium text-slate-200">${web3Core.account.substring(0,6)}...</span>
+            </div>
+            <span class="text-[10px] bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded-full border border-indigo-500/20">جدید</span>
+        </div>
+        <div class="relative bg-black aspect-[9/16] flex items-center justify-center">
+            <video controls controlsList="nodownload" class="w-full h-full object-cover">
+                <source src="${url}" type="video/mp4">
+            </video>
+        </div>
+        <div class="p-3.5 space-y-1">
+            <h3 class="font-bold text-xs text-white">${title}</h3>
+            <p class="text-[10px] text-indigo-400">ثبت‌شده در IPFS</p>
+        </div>
+    `;
+    container.prepend(card);
